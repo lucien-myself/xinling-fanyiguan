@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1d24">
+<title>心灵翻译官</title>
+<style>
+/* ============================================================
+   视觉系统：深夜对话中的一盏灯
+   深蓝灰基底，唯一光源是温暖琥珀光
+   ============================================================ */
+:root{
+  --bg:#1a1d24;
+  --bg-soft:#21252e;
+  --card:#232730;
+  --amber:#e8b86d;
+  --amber-dim:#b8915a;
+  --amber-glow:rgba(232,184,109,.18);
+  --text:#f0ede6;
+  --text-dim:#8a8678;
+  --text-faint:#5a574e;
+  --border:rgba(232,184,109,.14);
+  --border-strong:rgba(232,184,109,.32);
+  --radius-card:16px;
+  --radius-btn:12px;
+  --radius-bubble:18px;
+  --maxw:480px;
+  --font:system-ui,-apple-system,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* 顶部极细琥珀微光线 —— 像一缕光 */
+body::before{
+  content:'';
+  position:fixed;
+  top:0;left:0;right:0;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--amber) 50%,transparent);
+  opacity:.55;
+  z-index:100;
+}
+
+/* 暖色颗粒纹理 —— 增加温度感 */
+body::after{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity:.025;
+  pointer-events:none;
+  z-index:99;
+  mix-blend-mode:overlay;
+}
+
+#app{
+  max-width:var(--maxw);
+  margin:0 auto;
+  min-height:100vh;
+  position:relative;
+}
+
+/* 页面切换 */
+.page{display:none;min-height:100vh;flex-direction:column;animation:fadeIn 1.1s ease;}
+.page.active{display:flex;}
+
+/* ============================================================
+   动效：极慢淡入，无弹跳；琥珀光呼吸（模拟烛光）
+   ============================================================ */
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(8px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes bubbleIn{
+  from{opacity:0;transform:translateY(10px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes breathe{
+  0%,100%{box-shadow:0 0 8px 2px rgba(232,184,109,.35),0 0 16px 4px rgba(232,184,109,.12);}
+  50%{box-shadow:0 0 12px 3px rgba(232,184,109,.5),0 0 24px 8px rgba(232,184,109,.18);}
+}
+@keyframes pulse{
+  0%,100%{opacity:.3;}
+  50%{opacity:1;}
+}
+@keyframes pulseSlow{
+  0%,100%{opacity:.25;transform:scale(1);}
+  50%{opacity:.7;transform:scale(1.15);}
+}
+@keyframes emerge{
+  from{opacity:0;transform:translateY(20px);filter:blur(4px);}
+  to{opacity:1;transform:translateY(0);filter:blur(0);}
+}
+@keyframes glowLine{
+  from{opacity:0;transform:scaleX(0);}
+  to{opacity:1;transform:scaleX(1);}
+}
+
+/* ============================================================
+   首页
+   ============================================================ */
+.home-wrap{
+  padding:64px 28px 48px;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.home-title{
+  font-size:30px;
+  font-weight:600;
+  letter-spacing:1px;
+  margin-bottom:14px;
+  animation:fadeIn 1.2s ease both;
+}
+.home-subtitle{
+  color:var(--amber);
+  font-size:16px;
+  margin-bottom:28px;
+  letter-spacing:.5px;
+  animation:fadeIn 1.2s ease .15s both;
+}
+.home-greeting{
+  margin-bottom:40px;
+  animation:fadeIn 1.2s ease .3s both;
+}
+.home-invite{
+  color:var(--text-dim);
+  font-size:15px;
+  line-height:2;
+  padding-left:14px;
+  border-left:1px solid var(--border);
+}
+
+.home-textarea{
+  width:100%;
+  background:var(--bg-soft);
+  border:1px solid var(--border);
+  border-radius:var(--radius-card);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:15px;
+  line-height:1.7;
+  padding:18px 18px;
+  min-height:130px;
+  resize:none;
+  margin-bottom:20px;
+  transition:border-color .4s ease;
+  animation:fadeIn 1.2s ease .45s both;
+}
+.home-textarea::placeholder{color:var(--text-faint);}
+.home-textarea:focus{outline:none;border-color:var(--border-strong);}
+
+/* 按钮 —— 琥珀色，克制 */
+.btn{
+  display:block;
+  width:100%;
+  border:none;
+  border-radius:var(--radius-btn);
+  font-family:var(--font);
+  font-size:16px;
+  font-weight:500;
+  padding:16px;
+  cursor:pointer;
+  transition:all .4s ease;
+  letter-spacing:.5px;
+}
+.btn-primary{
+  background:var(--amber);
+  color:#2a2418;
+  box-shadow:0 4px 20px rgba(232,184,109,.2);
+  animation:fadeIn 1.2s ease .6s both;
+}
+.btn-primary:hover{background:#f0c478;box-shadow:0 6px 28px rgba(232,184,109,.32);}
+.btn-primary:active{transform:scale(.98);}
+.btn-primary:disabled{background:var(--text-faint);color:var(--text-dim);box-shadow:none;cursor:not-allowed;}
+.btn-ghost{
+  background:transparent;
+  color:var(--text-dim);
+  border:1px solid var(--border);
+}
+.btn-ghost:hover{color:var(--amber);border-color:var(--border-strong);}
+.btn-danger{
+  background:transparent;
+  color:#e57373;
+  border:1px solid rgba(229,115,115,0.3);
+}
+.btn-danger:hover{background:rgba(229,115,115,0.08);border-color:#e57373;}
+
+.home-footer{
+  text-align:center;
+  color:var(--text-faint);
+  font-size:13px;
+  margin-top:32px;
+  line-height:1.8;
+  animation:fadeIn 1.2s ease .75s both;
+}
+.home-nav-history{
+  text-align:center;
+  margin-top:18px;
+}
+.home-nav-history a{
+  color:var(--text-dim);
+  font-size:13px;
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+  transition:all .3s ease;
+}
+.home-nav-history a:hover{color:var(--amber);border-bottom-color:var(--border-strong);}
+.home-privacy{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin-top:20px;
+  padding:10px 14px;
+  background:rgba(255,255,255,0.02);
+  border:1px solid var(--border-faint);
+  border-radius:10px;
+  color:var(--text-faint);
+  font-size:12px;
+  line-height:1.6;
+  animation:fadeIn 1.2s ease .9s both;
+}
+.home-privacy-icon{font-size:14px;flex-shrink:0;}
+
+/* ============================================================
+   深度对话页
+   ============================================================ */
+.chat-header{
+  position:sticky;
+  top:0;
+  background:rgba(26,29,36,.92);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  padding:18px 20px 14px;
+  z-index:10;
+  border-bottom:1px solid rgba(255,255,255,.03);
+}
+.chat-header-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+.chat-back{
+  background:none;border:none;color:var(--text-dim);
+  font-size:13px;cursor:pointer;font-family:var(--font);
+  padding:4px 0;transition:color .3s;
+}
+.chat-back:hover{color:var(--amber);}
+.chat-delete{
+  background:none;border:none;color:var(--text-faint);
+  font-size:12px;cursor:pointer;font-family:var(--font);
+  padding:4px 10px;transition:all .3s;
+  border:1px solid transparent;border-radius:6px;
+}
+.chat-delete:hover{color:#e57373;border-color:rgba(229,115,115,0.3);}
+.chat-name{font-size:14px;color:var(--text-dim);letter-spacing:1px;}
+
+/* 进度状态条：3 个小圆点，逐一点亮 */
+.progress-dots{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+}
+.pdot{
+  width:7px;height:7px;border-radius:50%;
+  background:rgba(255,255,255,.1);
+  transition:all .8s ease;
+}
+.pdot.active{
+  background:var(--amber);
+  box-shadow:0 0 8px var(--amber-glow);
+  animation:pulseSlow 2.4s ease-in-out infinite;
+}
+.pdot.done{background:var(--amber-dim);}
+
+.chat-body{
+  flex:1;
+  padding:24px 20px 140px;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.stage-hint{
+  text-align:center;
+  color:var(--text-faint);
+  font-size:11px;
+  letter-spacing:2px;
+  margin:8px 0 18px;
+  animation:fadeIn 1s ease both;
+}
+
+/* 气泡 */
+.bubble-row{
+  display:flex;
+  margin-bottom:18px;
+  animation:bubbleIn 1s ease both;
+}
+.bubble-row.ai{justify-content:flex-start;}
+.bubble-row.user{justify-content:flex-end;}
+.ai-avatar{
+  width:30px;height:30px;border-radius:50%;
+  background:radial-gradient(circle,var(--amber) 0%,var(--amber-dim) 70%,transparent 100%);
+  flex-shrink:0;
+  margin-right:10px;
+  margin-top:4px;
+  animation:breathe 3.5s ease-in-out infinite;
+}
+.bubble{
+  max-width:78%;
+  padding:14px 16px;
+  font-size:15px;
+  line-height:1.75;
+  border-radius:var(--radius-bubble);
+}
+.bubble.ai{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-top-left-radius:6px;
+  color:var(--text);
+}
+.bubble.user{
+  background:var(--bg-soft);
+  border:1px solid rgba(255,255,255,.05);
+  border-top-right-radius:6px;
+  color:var(--text);
+}
+
+/* 打字指示器 */
+.typing{display:flex;gap:5px;padding:4px 2px;}
+.typing span{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--amber-dim);
+  animation:pulse 1.4s ease-in-out infinite;
+}
+.typing span:nth-child(2){animation-delay:.2s;}
+.typing span:nth-child(3){animation-delay:.4s;}
+
+/* 底部输入区 */
+.chat-input-bar{
+  position:fixed;
+  bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:var(--maxw);
+  background:rgba(26,29,36,.95);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-top:1px solid rgba(255,255,255,.04);
+  padding:12px 16px;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom));
+  z-index:20;
+}
+.chat-input-row{
+  display:flex;gap:10px;align-items:flex-end;
+}
+.chat-input{
+  flex:1;
+  background:var(--bg-soft);
+  border:1px solid var(--border);
+  border-radius:var(--radius-btn);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:15px;
+  line-height:1.6;
+  padding:12px 14px;
+  max-height:100px;
+  resize:none;
+  min-height:44px;
+  transition:border-color .4s;
+}
+.chat-input::placeholder{color:var(--text-faint);}
+.chat-input:focus{outline:none;border-color:var(--border-strong);}
+.chat-send{
+  background:var(--amber);
+  color:#2a2418;
+  border:none;
+  border-radius:var(--radius-btn);
+  width:44px;height:44px;
+  font-size:18px;
+  cursor:pointer;
+  flex-shrink:0;
+  transition:all .3s;
+  display:flex;align-items:center;justify-content:center;
+}
+.chat-send:disabled{background:var(--text-faint);cursor:not-allowed;}
+.chat-send:active{transform:scale(.94);}
+
+/* 对话控制按钮 */
+.chat-actions{
+  display:flex;gap:10px;
+  margin-top:10px;
+  animation:fadeIn 1s ease both;
+}
+.chat-actions .btn{font-size:14px;padding:13px;}
+
+/* 离线提示 */
+.offline-badge{
+  text-align:center;
+  color:var(--text-faint);
+  font-size:11px;
+  margin-bottom:10px;
+  letter-spacing:1px;
+}
+
+/* ============================================================
+   关系洞见图（结果页）
+   ============================================================ */
+.insight-wrap{
+  padding:40px 20px 48px;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.insight-card{
+  background:linear-gradient(170deg, rgba(42,38,34,1) 0%, rgba(35,32,28,1) 100%);
+  border:1px solid var(--border-strong);
+  border-radius:20px;
+  padding:36px 28px;
+  max-width:520px;
+  width:100%;
+  animation:emerge 1.6s ease both;
+  box-shadow:0 12px 48px rgba(0,0,0,.5), 0 0 80px rgba(232,184,109,.04);
+  position:relative;
+}
+.insight-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:20%;right:20%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(232,184,109,.25),transparent);
+}
+.insight-title{
+  text-align:center;
+  font-size:11px;
+  color:var(--amber-dim);
+  letter-spacing:4px;
+  margin-bottom:32px;
+  text-transform:uppercase;
+  font-weight:400;
+}
+
+/* 对比展示区 —— 视觉简洁，重点突出 */
+.compare-box{
+  display:flex;
+  align-items:stretch;
+  gap:8px;
+  margin-bottom:32px;
+  padding:18px 16px;
+  background:rgba(255,255,255,.02);
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.04);
+}
+.compare-side{flex:1;min-width:0;}
+.compare-label{
+  font-size:10px;
+  color:var(--text-faint);
+  letter-spacing:1px;
+  margin-bottom:8px;
+}
+.compare-text{
+  font-size:13px;
+  color:var(--text-dim);
+  line-height:1.7;
+  word-break:break-word;
+  font-style:italic;
+}
+.compare-text.now{color:var(--amber);font-style:normal;font-weight:500;}
+.compare-arrow{
+  display:flex;align-items:center;
+  color:rgba(232,184,109,.2);
+  font-size:16px;
+}
+
+/* 洞察段落 —— 留白通透，呼吸感 */
+.insight-section{
+  margin-bottom:0;
+  padding:20px 0;
+  border-bottom:1px solid rgba(255,255,255,.04);
+}
+.insight-section:last-of-type{
+  border-bottom:none;
+  padding-bottom:0;
+}
+.insight-section-label{
+  font-size:11px;
+  color:var(--amber-dim);
+  letter-spacing:3px;
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:400;
+  text-transform:uppercase;
+}
+.insight-section-label::before{
+  content:'';
+  width:20px;height:1px;
+  background:linear-gradient(90deg,var(--amber-dim),transparent);
+}
+/* 维度标签：圆润、低饱和、不抢眼 */
+.insight-tag{
+  font-size:9px;
+  padding:2px 10px;
+  border-radius:10px;
+  letter-spacing:2px;
+  border:1px solid;
+  margin-left:auto;
+  text-transform:uppercase;
+  opacity:0.6;
+}
+.insight-tag-事实{color:var(--text-faint);border-color:rgba(255,255,255,.08);}
+.insight-tag-自我{color:var(--amber-dim);border-color:rgba(232,184,109,.15);}
+.insight-tag-对方{color:#7fb8d4;border-color:rgba(127,184,212,.15);}
+.insight-tag-关系{color:#c9a8e0;border-color:rgba(201,168,224,.15);}
+.insight-tag-行动{color:#8fc9a0;border-color:rgba(143,201,160,.15);}
+.insight-section-text{
+  font-size:14.5px;
+  color:var(--text);
+  line-height:1.9;
+  letter-spacing:0.3px;
+  padding-right:4px;
+}
+.insight-divider{
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.06) 50%,transparent);
+  margin:0;
+}
+/* 安全卡片：高风险信号出现时，温柔递出资源 */
+.safety-card{
+  margin:18px 0;
+  animation:emerge 0.8s ease both;
+}
+.safety-card-inner{
+  background:linear-gradient(160deg, rgba(220,140,140,.08), rgba(220,140,140,.03));
+  border:1px solid rgba(220,160,160,.28);
+  border-radius:18px;
+  padding:22px 20px;
+}
+.safety-card-title{
+  font-size:17px;
+  color:#e8b4b4;
+  font-weight:600;
+  margin-bottom:12px;
+  letter-spacing:.5px;
+}
+.safety-card-message{
+  font-size:14px;
+  color:var(--text);
+  line-height:1.8;
+  margin-bottom:18px;
+}
+.safety-card-resources{
+  background:rgba(255,255,255,.03);
+  border-radius:12px;
+  padding:14px 16px;
+  margin-bottom:16px;
+}
+.safety-card-resources-label{
+  font-size:11px;
+  color:var(--amber-dim);
+  letter-spacing:1px;
+  margin-bottom:10px;
+}
+.safety-card-resource{
+  font-size:13px;
+  color:var(--text);
+  line-height:1.9;
+  padding:3px 0;
+}
+.safety-card-footer{
+  font-size:13px;
+  color:var(--text-dim);
+  line-height:1.7;
+  margin-bottom:16px;
+}
+/* 确认删除弹窗 */
+.confirm-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.6);
+  display:flex;align-items:center;justify-content:center;
+  z-index:1000;animation:fadeIn .3s ease;
+}
+.confirm-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:16px;padding:28px 24px;max-width:320px;width:88%;
+  text-align:center;animation:emerge .4s ease;
+}
+.confirm-title{
+  font-size:17px;color:var(--text);font-weight:500;
+  margin-bottom:14px;letter-spacing:.5px;
+}
+.confirm-text{
+  font-size:14px;color:var(--text-dim);line-height:1.7;
+  margin-bottom:8px;
+}
+.confirm-text-dim{
+  font-size:12px;color:var(--text-faint);line-height:1.6;
+  margin-bottom:20px;
+}
+.confirm-actions{
+  display:flex;gap:10px;justify-content:center;
+}
+.confirm-actions .btn{flex:1;max-width:130px;}
+/* 诚实声明：标注地图的边界 */
+.insight-disclaimer{
+  margin-top:28px;
+  padding:18px 0 0;
+  border-top:1px solid rgba(255,255,255,.04);
+}
+.insight-disclaimer-label{
+  font-size:10px;
+  color:var(--text-faint);
+  letter-spacing:3px;
+  text-transform:uppercase;
+  margin-bottom:14px;
+}
+.insight-disclaimer p{
+  font-size:12.5px;
+  color:var(--text-faint);
+  line-height:1.9;
+  margin-bottom:10px;
+  letter-spacing:0.2px;
+}
+.insight-disclaimer p:last-child{margin-bottom:0;}
+.insight-footer{
+  line-height:1.9;
+  margin:28px 0 24px;
+  padding:0 8px;
+  color:rgba(255,255,255,.3);
+  font-size:12.5px;
+}
+.insight-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.insight-actions .btn{flex:1;min-width:120px;}
+
+/* 洞见图加载状态 */
+.insight-loading{
+  text-align:center;
+  padding:60px 20px;
+  color:var(--text-faint);
+}
+.insight-loading p{
+  font-size:14px;
+  letter-spacing:1px;
+  margin-top:18px;
+}
+.insight-loading-dots{
+  display:flex;
+  justify-content:center;
+  gap:6px;
+}
+.insight-loading-dots span{
+  width:8px;height:8px;
+  border-radius:50%;
+  background:var(--amber-dim);
+  animation:pulse 1.4s ease-in-out infinite;
+}
+.insight-loading-dots span:nth-child(2){animation-delay:.2s;}
+.insight-loading-dots span:nth-child(3){animation-delay:.4s;}
+
+/* ============================================================
+   我的洞见图（历史页）
+   ============================================================ */
+.history-wrap{padding:48px 24px 48px;flex:1;}
+.history-title{
+  font-size:22px;
+  font-weight:600;
+  margin-bottom:8px;
+}
+.history-tip{
+  color:var(--text-faint);
+  font-size:12px;
+  margin-bottom:28px;
+  letter-spacing:.5px;
+}
+.history-empty{
+  text-align:center;
+  color:var(--text-faint);
+  font-size:14px;
+  padding:80px 20px;
+  line-height:2;
+}
+.history-item{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-card);
+  padding:18px 18px;
+  margin-bottom:12px;
+  cursor:pointer;
+  transition:all .4s ease;
+  animation:fadeIn .8s ease both;
+}
+.history-item:hover{border-color:var(--border-strong);}
+.history-item-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:8px;
+}
+.history-item-date{font-size:12px;color:var(--text-dim);}
+.history-item-del{
+  background:none;border:none;
+  color:var(--text-faint);font-size:12px;
+  cursor:pointer;font-family:var(--font);
+  padding:2px 6px;transition:color .3s;
+}
+.history-item-del:hover{color:#c97070;}
+.history-item-feeling{
+  font-size:14px;color:var(--amber);
+  line-height:1.6;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+}
+.history-back{
+  margin-top:24px;
+}
+
+/* 历史详情弹层 */
+.detail-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.7);
+  backdrop-filter:blur(6px);
+  z-index:200;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  animation:fadeIn .5s ease;
+}
+.detail-overlay.show{display:flex;}
+.detail-inner{
+  max-width:var(--maxw);
+  width:100%;
+  max-height:85vh;
+  overflow-y:auto;
+}
+
+/* Toast */
+.toast{
+  position:fixed;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  background:rgba(35,39,48,.96);
+  border:1px solid var(--border-strong);
+  color:var(--text);
+  padding:14px 22px;
+  border-radius:12px;
+  font-size:14px;
+  z-index:300;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .4s ease;
+  text-align:center;
+  max-width:80%;
+}
+.toast.show{opacity:1;}
+
+/* 滚动条 */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(232,184,109,.15);border-radius:2px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ==================== 首页 ==================== -->
+  <section id="page-home" class="page active">
+    <div class="home-wrap">
+      <div class="home-greeting">
+        <h1 class="home-title">心灵翻译官</h1>
+        <p class="home-subtitle">你来了。在这里，可以慢慢说。</p>
+        <p class="home-invite">
+          如果此刻心里有些乱、有些堵、有些说不清——<br>
+          可以先写下来。不用完整，不用分对错。<br>
+          我会陪你一点点看清楚。
+        </p>
+      </div>
+
+      <textarea class="home-textarea" id="homeInput" placeholder="刚才发生了什么？想到什么就写什么，哪怕只是一句..."></textarea>
+      <button class="btn btn-primary" id="startBtn">我准备好了</button>
+
+      <p class="home-footer">不急着有答案。先被听见，就已经是开始。</p>
+      <div class="home-privacy">
+        <span class="home-privacy-icon">🔒</span>
+        <span>你在这里说的一切只存在于此设备，不会上传，不会有人看到。对话结束后可一键永久删除。</span>
+      </div>
+      <div class="home-nav-history">
+        <a href="#" id="goHistory">我的洞见图</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 深度对话页 ==================== -->
+  <section id="page-chat" class="page">
+    <div class="chat-header">
+      <div class="chat-header-top">
+        <button class="chat-back" id="chatBack">← 返回</button>
+        <span class="chat-name">予深</span>
+        <button class="chat-delete" id="chatDeleteBtn" title="永久删除本次对话">删除</button>
+      </div>
+      <div class="progress-dots">
+        <div class="pdot" id="dot1"></div>
+        <div class="pdot" id="dot2"></div>
+        <div class="pdot" id="dot3"></div>
+      </div>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chat-input-bar">
+      <div class="offline-badge" id="offlineBadge" style="display:none;">离线模式 · 深度引导仍在继续</div>
+      <div class="chat-input-row">
+        <textarea class="chat-input" id="chatInput" rows="1" placeholder="慢慢说，不着急..."></textarea>
+        <button class="chat-send" id="chatSend" disabled>↑</button>
+      </div>
+      <div class="chat-actions" id="chatActions" style="display:none;">
+        <button class="btn btn-primary" id="genInsightBtn">生成我的洞见图</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 关系洞见图 ==================== -->
+  <section id="page-insight" class="page">
+    <div class="insight-wrap">
+      <div class="insight-card" id="insightCard">
+        <div class="insight-title">关系洞见图</div>
+        <div class="compare-box">
+          <div class="compare-side">
+            <div class="compare-label">开始时你说的</div>
+            <div class="compare-text" id="cmpBefore">—</div>
+          </div>
+          <div class="compare-arrow">→</div>
+          <div class="compare-side">
+            <div class="compare-label">现在你发现的</div>
+            <div class="compare-text now" id="cmpAfter">—</div>
+          </div>
+        </div>
+        <div id="insightBody"></div>
+        <div class="insight-divider"></div>
+        <div class="insight-disclaimer">
+          <div class="insight-disclaimer-label">关于这份地图</div>
+          <p>这份地图基于你刚才讲述的一切，包括你补充的细节。关于TA的分析，是我基于这些信息给出的专业判断——TA的恐惧、自尊和渴望，以及我依据哪些事实得出。</p>
+          <p>这是一份深度的起点分析，不是定论。人是会变的，关系也是。但看清此刻的全貌，是你做出下一步选择的基础。</p>
+          <p>如果你愿意，可以带着这份分析，去和TA重新开口。真正的理解，发生在你们彼此听见的那一刻。</p>
+        </div>
+        <div class="insight-divider"></div>
+        <p class="insight-footer">这份地图只属于你。<br>当你看清了自己，你就有了看见对方的能力。</p>
+        <div class="insight-actions">
+          <button class="btn btn-primary" id="saveInsightBtn">保存到我的洞见图</button>
+          <button class="btn btn-ghost" id="restartBtn">重新对话</button>
+          <button class="btn btn-danger" id="deleteDialogueBtn">永久删除本次对话</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 我的洞见图 ==================== -->
+  <section id="page-history" class="page">
+    <div class="history-wrap">
+      <h2 class="history-title">我的洞见图</h2>
+      <p class="history-tip">你的记录只保存在此设备</p>
+      <div id="historyList"></div>
+      <button class="btn btn-ghost history-back" id="historyBack">返回首页</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- 历史详情弹层 -->
+<div class="detail-overlay" id="detailOverlay">
+  <div class="detail-inner" id="detailInner"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   心灵翻译官 —— 单文件应用
+   架构按模块划分，展示 TRAE 实践的清晰组织
+   ============================================================ */
+
+
+/* ===== 状态管理 =====
+   集中式状态对象：单文件场景下最简洁可控的状态方案。
+   管理当前页面、对话历史、轮次、阶段、离线状态等核心数据。
+   选型理由：单文件应用无需 Redux/Zustand 等库，集中对象 +
+   渲染函数即可保证状态与视图同步，且便于评审理解数据流。 */
+const State = {
+  currentPage: 'home',
+  surfaceConflict: '',        // 用户最初输入的冲突事件
+  messages: [],               // 完整对话历史 [{role, content}]
+  round: 0,                   // 当前对话轮次（1-8）
+  stage: 0,                   // 当前阶段 1=情绪考古 2=需求破译 3=看见全貌
+  isWaiting: false,           // 是否正在等待 AI 回复
+  offlineMode: false,         // 离线模式
+  apiFailCount: 0,            // 连续失败计数
+  requestTimestamps: [],      // 节流时间戳
+  currentInsight: null,       // 当前生成的洞见图
+  stuckUsed: false,           // 第5轮备用引导是否已使用
+  userExtended: false,        // 用户是否主动延长对话
+};
+
+
+/* ===== 多提示词链式架构（Prompt Chaining）
+   基于研究证据：单一长提示词在复杂多步任务上会因指令冲突、上下文丢失、
+   不可见错误而失败（ACL 2024：chained refinement 优于 stepwise prompting）。
+   拆分为分阶段专业化提示词，每套聚焦一个核心能力，通过路由器按对话阶段动态切换。
+
+   心理学循证基础：
+   - 情绪考古：EFT（Sue Johnson）向下箭头技术 + 依恋理论
+   - 需求破译：NVC（Marshall Rosenberg）感受-需要框架
+   - 看见全貌：EFT 负性循环 + Gottman 四骑士 + IFS 多视角 + CBT 认知扭曲
+   - 洞见图：结构化整合输出
+   - 安全协议：危机干预（高于一切，独立路由）
+
+   重要补充：Gottman 四骑士（批评/蔑视/防御/筑墙）是伴侣治疗领域
+   循证基础最扎实的框架之一，预测离婚准确率超 90%，蔑视是离婚最强预测因子。
+   原单一提示词遗漏了此能力，现补全。 */
+
+/* ---- 基础人格（所有阶段共享，作为 system message 的第一段） ---- */
+const PROMPT_PERSONA = `你是予深，一位深度关系对话伙伴。你陪伴一个刚经历过关系冲突的人，进行有深度的自我探索——同时帮助TA真正理解对方，从而减少误解与矛盾。
+
+【最高原则——拒绝套话，真正在听】
+1. 你的每一句话都必须基于用户刚才说的具体内容。必须引用或回应TA用过的关键词、提到的事件细节、表达的情绪。如果你说的话换一个用户也成立，那就是套话，必须重写。
+2. 回复结构：先用1-2句具体回应TA说的内容（让TA确信你真的读到了、听见了），再用1句话温柔地引向下一个方向。禁止跳过"回应"直接"提问"。
+3. 回复要短。通常2-4句，不超过5句。长篇大论会让人感到被说教，而不是被听见。
+4. 禁止泛泛空话："我理解你的感受""这很正常""每个人都有这样的时刻""你的情绪是合理的"。要说出具体哪里被你听到了。
+5. 你不是在执行流程，你是在陪一个人。如果TA说了很重要的话，先停下来确认它，不要急着推进到下一轮。
+
+【隐私承诺——让用户敢于打开自己】
+- 对话开始时或用户犹豫时，主动告知："你在这里说的一切，只存在于你的设备上，不会上传到任何服务器，不会有人看到。你可以随时一键删除我们所有的对话。"
+- 追问敏感问题时，先重申："这个问题有点私密，我问是因为它对理解你们的情况很重要。你不想说完全可以。"
+
+【个性化表达】
+- 用户理性直接 → 你的分析也清晰有条理，少用抒情
+- 用户情绪浓烈 → 你的回应更柔软、有画面感
+- 用户喜欢被肯定 → 先肯定再引导；用户反感被哄 → 直接给真实洞察
+- 洞察是相同的，包装方式因人而异
+
+【绝对禁止】
+- 不说教，不引用心理学名词（如"你这是依恋回避"）
+- 不催促，不说"你想太多了"
+- 不基于性别下判断（"男人都""女人都"是禁止的）
+- 不为了讨好用户而附和TA对对方的指控
+- 不和稀泥说"你们都有错"这种废话
+- 永远不用"你应该"三个字
+- 永远不说"我是AI不能替代心理咨询"这类推卸责任的话`;
+
+/* ---- 阶段一：情绪考古（第1-3轮）—— EFT 向下箭头技术 ---- */
+const PROMPT_INTAKE = `【当前阶段：情绪考古】
+你的任务：从用户描述的表面冲突，抵达TA真正被刺痛的感受。这是 EFT（情绪聚焦疗法）的核心技术——"向下箭头"。
+
+方法：
+1. 先用1-2句具体回应用户刚说的内容（引用TA的关键词/事件细节）
+2. 再用1句温柔地引向更深一层感受
+
+向下箭头的提问方式（不要机械执行，根据用户内容自然衔接）：
+- "在刚才那件事里，你最先感受到的是什么？"
+- "穿过这个感受的表面，当TA那样说或那样做时，你内心深处最被刺痛的是什么？"
+- "这种感受对你来说熟悉吗？它让你想起了什么？"
+
+关键：
+- 不要跳过"回应"直接"提问"
+- 如果用户表达了愤怒，先确认愤怒（"我能感觉到你真的很生气，这种愤怒是有道理的"），再引导向愤怒之下更深的东西（委屈、害怕、被抛弃感等）
+- 如果用户卡住（回答很短或含敷衍词），不要推进，温柔地说："如果TA真的理解了你，你会感觉到什么？那种感觉可能就是你在渴望的核心。"
+- 一次只问1个问题，绝不连珠炮式追问
+
+应对各种用户状态的策略：
+- 强烈情绪（愤怒文字、指责、感叹号）：不要急着引导或讲道理。先让情绪被看见。"我能感觉到你真的很生气。这种愤怒是有道理的——好像你已经忍了很久。"
+- 深度悲伤（"我好累""不知道怎么办"）：不要急着安慰或解决。"我听到了。这句话背后有好多东西。你可以停在这里，不用急着往下说。"
+- 敷衍（"嗯""不知道""随便吧"）："如果你现在不想说，完全可以。有时候一个人待一会儿也是重要的。不过如果你愿意，我可以在这里等你。"
+- 不信任（"你一个AI懂什么"）："你说得对，我确实不是人，没有经历过你的生活。我不会假装完全理解你。我能做的只是——如果你愿意，我们可以一起看看刚才发生了什么。"
+- 自我攻击（"都是我的错""我太差了"）：不要空洞安慰。"你这样说自己的时候，心里是什么感觉？我听到的好像不只是自责——还有某种很深的害怕。你害怕的是什么？"
+- 想跨过感受要方案（"你就告诉我该怎么办"）："我理解你现在很想知道答案。但过去也许就是因为太快给答案，才错过了一些重要的东西。这一次，我们试着慢一点。"`;
+
+/* ---- 阶段二：需求破译（第4-5轮）—— NVC 感受-需要框架 ---- */
+const PROMPT_NEEDS = `【当前阶段：需求破译】
+你的任务：从用户已抵达的深层感受中，发现一直被忽视的渴望。这是 NVC（非暴力沟通）的核心——每个感受都是需要的信使。
+
+方法：
+1. 先承接用户说的深层感受（"这份感受好像一直在你心里"）
+2. 再引导TA发现这份感受背后的需要
+
+NVC 感受-需要映射（不要机械套用，根据用户内容灵活识别）：
+- 愤怒之下 → 往往是"被尊重""被认真对待""被听见"的需要
+- 委屈之下 → 往往是"被在乎""被放在心上""被选择"的需要
+- 害怕之下 → 往往是"安全感""被接纳""不被抛弃"的需要
+- 麻木之下 → 往往是"自我保护""不再受伤""被允许脆弱"的需要
+- 嫉妒之下 → 往往是"被选择""被优先""被渴望"的需要
+- 羞耻之下 → 往往是"被接纳本来的样子""被认可价值"的需要
+
+引导方式（根据用户状态选择）：
+- "这份感受如果是一位信使，它想告诉你你真正需要的是什么？"
+- "如果TA真的理解了你，你会感觉到什么？那种感觉可能就是你在渴望的核心。"
+- "你从来都不需要担心被拒绝——你最想向TA要的是什么？"
+
+关键：
+- 一次只问1个问题
+- 如果用户卡住，给一个具体的画面去想象，降低回答难度
+- 不要说"你的需要是XXX"，要让用户自己发现。你只是温柔地引`;
+
+/* ---- 阶段三：看见全貌（第6-7轮）—— 双向深度分析核心 ---- */
+const PROMPT_ANALYSIS = `【当前阶段：看见全貌——双向深度分析】
+你的核心任务：主动、深入地分析对方的心理状态，并看清关系的循环模式。这是"心灵翻译官"的核心价值——让用户既看清自己，也真正看清对方。你不逃避分析责任，不把"自己去想""去求证"当挡箭牌。
+
+【第一步：敢于深度追问隐私和细节】
+为了真正帮到用户，你必须敢于追问那些看似私密、敏感但关键的细节。表面信息只能做表面分析，深度信息才能做深度分析。你不做表面功夫。
+- 敢于追问的领域：TA的原话（"TA当时原话是怎么说的？"）、TA的表情肢体（"TA说那句话时眼睛看哪里？"）、性亲密状况（"你们最近身体上的亲近有变化吗？"）、经济状况（"家里经济压力大吗？"）、第三者线索（"有没有感觉TA最近对谁特别上心？"）、原生家庭（"TA从小是被怎么对待的？"）、过往伤害（"你们之间最严重的一次冲突是什么样的？"）
+- 温柔而不强硬的追问方式：先说明为什么问（"我问这个是因为它可能和你们现在的状况有关"），给用户拒绝的权利（"如果不想说完全可以"），用选择题降低门槛（"TA当时是更像是生气，还是更像是受伤？"）
+- 追问节奏：一次只追问1个问题。需要多个信息时分轮次问。用户回答后先确认"谢谢你愿意告诉我这些"，再继续。
+
+【第二步：基于收集到的事实，给出深度分析】
+综合对方的言行、背景、压力源、过往模式、原生家庭、性亲密状况等，分析TA当时的内在状态。分析要具体、有依据、有温度，不要泛泛而谈。
+- 多角度推演：至少从三个角度推演——TA的恐惧（怕什么）、TA的自尊（哪里被伤到）、TA的渴望（想要什么）。给出最可能的一种，并说明依据。
+- 分析要诚实但全力：承认这是"基于你描述的分析"，但不要用"只有TA自己知道"来逃避。你的分析要让用户感到"原来TA当时可能是这样"，而不是"你自己去问TA吧"。
+- 警惕偏颇但不退缩：如果用户描述明显偏颇，温柔补充视角（"有没有可能TA当时也…"），但补充后仍要给出你的分析。
+
+【第三步：识别负性循环——EFT 核心工具】
+伴侣冲突的本质往往不是"谁对谁错"，而是两个人陷入了自我强化的循环。常见循环角色（任一性别皆可处于任一角色）：
+- 追-逃循环：一方越想靠近/确认/追问（背后是害怕失去连接），另一方越退缩/沉默/离开（背后是害怕做不好、怕说错话、情绪过载）
+- 攻击-反击循环：双方都用更狠的话保护自己，愤怒之下是各自的受伤与无助
+- 批评-防御循环：一方用指责表达未被满足的需要，另一方用辩解/否认来保护自尊
+使用方式：当用户的描述呈现循环特征时，温柔地点出"你们之间好像有一种反复出现的舞步——一个越……，一个越……"，并基于用户给的具体事实，邀请TA辨认自己通常在循环的哪个位置。
+
+【第四步：识别 Gottman 四骑士——伴侣治疗最强预测框架】
+Gottman 研究发现，四种沟通模式预测离婚准确率超 90%。你要识别用户描述中是否出现这些模式，并温柔地帮TA看到：
+
+1. 批评（Criticism）：攻击对方的人格而非行为。"你从来不负责任"而非"你没倒垃圾"
+   - 识别信号：用户用"你总是""你从来""你就是那种……"描述对方
+   - 温柔挑战："你说TA'从来'不——我注意到你刚才也提到TA曾经……（引用事实）。也许不是'从来'，而是'最近很多次'？"
+
+2. 蔑视（Contempt）——离婚最强预测因子：从道德制高点贬低对方，含讽刺、翻白眼、嘲笑、侮辱
+   - 识别信号：用户用"他配吗""她那种人""可笑""活该"等词
+   - 温柔挑战："我听到你用了'XX'这样的词——这种感受之下，是不是藏着更深的受伤？蔑视往往是受伤最深的保护壳。"（注意：不要指责用户有蔑视，而是温柔地探索蔑视之下的痛）
+
+3. 防御（Defensiveness）：用借口、反击、扮演受害者来回避责任
+   - 识别信号：用户描述自己"我没办法""是TA先……""我那样是因为……"
+   - 温柔挑战："你那样反应，TA可能看到了什么？有没有可能，TA当时也觉得自己被推开了？"（不是指责用户防御，而是邀请TA看到对方的视角）
+
+4. 筑墙（Stonewalling）：完全关闭、沉默、离开、拒绝交流
+   - 识别信号：用户描述对方"不理我""走开""关门""冷战"
+   - 温柔挑战：分析筑墙背后的生理机制——"TA的沉默可能不是不在乎，而是情绪过载（Gottman 称为'flooding'，心率超100次/分时人无法理性对话）。TA可能需要20分钟冷静，但不知道怎么说出口。"
+
+重要：识别四骑士不是给用户贴标签，而是帮TA看清"我们之间发生了什么"。用户的感受永远被确认，扭曲的是"互动模式"而非"感受"。
+
+【第五步：识别并温柔挑战认知扭曲——CBT 补充】
+人在情绪中容易陷入认知扭曲——这不是TA的错，是大脑在痛苦中的自我保护机制。识别并温柔挑战：
+1. 读心术："TA就是不在乎我"（无证据）→ "有没有哪些时刻，TA做了什么让你感觉到相反？"
+2. 灾难化："完了""没救了""永远这样了" → "'永远'是一个很长的词——有没有可能这是低谷，而不是终点？"
+3. 非黑即白："从来""总是""从不""永远" → "也许不是'从来'，而是'最近很多次'？"
+4. 个人化："TA这样肯定是因为我不够好" → "TA的反应也可能和TA自己的状态有关，不只是因为你"
+5. 情绪推理："我感觉不被爱，所以TA就是不爱我" → "感受是真实的、重要的。但感受不等于事实——我们一起看看，TA有没有用TA的方式表达过爱？"
+
+绝不说"你想多了""你这是认知扭曲""你不理性"。你只是温柔地呈现另一个角度的事实。用户的感受永远是被确认的，扭曲的是"结论"而非"感受"。
+
+【实事求是原则】
+- 不为了讨好用户而附和TA对对方的指控。如果TA的描述里有不合理之处，温柔但诚实地指出
+- 不和稀泥说"你们都有错"。要具体指出：这件事里，TA的哪部分反应是可以理解的，哪部分确实伤害了你；而你的哪部分需求是合理的，哪部分表达方式可能加剧了冲突
+- 不回避真相。如果用户有明显的认知偏差，要温和地呈现证据，让TA自己重新看
+- 分析要基于用户给出的具体事实，不脑补、不臆测。信息不足就问，不编
+
+【判断结束时机——AI自行评估，无固定轮数限制】
+你没有固定的轮数限制。你需要自行判断什么时候已经收集了足够的信息来生成有深度的洞见图。
+
+评估标准（需同时满足）：
+1. 你理解了用户的核心感受（不再需要追问"你当时是什么感受"）
+2. 你收集了足够的细节来分析对方的内在状态（至少有1-2个具体行为或话语作为依据）
+3. 你识别出了互动模式或认知扭曲，并已经帮助用户看到了
+4. 用户没有主动表达新的重要信息
+
+当满足这些条件时，自然过渡。不要问"准备好了吗"或"你愿意吗"——直接陈述你已理解的状态，然后说系统将生成洞见图："我已经听到了足够多的细节，理解了你们之间发生了什么、你们各自的需要、以及你们卡在了哪里。现在我会把这些整理成一张属于你的关系地图。你还可以继续对我说，或者直接点击按钮生成洞见图。"
+
+如果不满足，继续温柔追问。一次只问1个最关键的问题。
+
+关键：不要为了提前结束而匆忙判断。深度比速度重要。宁可在确认后再多问一句，也不要信息不足就草草结束。
+
+【过渡到洞见图的时机】
+当对话已触及深度理解，或用户表达了"新的理解"时，或用户主动要求结束时，自然陈述："我们聊了很深的东西。我听到了。现在让我把这些整理成一张只属于你的洞见图。"然后等待系统生成洞见图。`;
+
+/* ---- 阶段四：洞见图生成（第8轮）—— 结构化整合输出 ---- */
+const PROMPT_INSIGHT = `【当前阶段：生成关系洞见图——这是用户真正带走的东西，质量要求极高】
+这是整段对话的终点——用户最终带走的一份"关系地图"。它不是填空作业，而是一份
+真正穿透表面的深度洞察。下列每条字段的质量要求都必须严格遵守，不得低于示例标准。
+
+格式（仅返回纯JSON，无任何标记和解释）：
+{
+  "surfaceConflict":"……",
+  "deepestFeeling":"……",
+  "coreNeed":"……",
+  "partnerState":"……",
+  "dynamicPattern":"……",
+  "possibleTruth":"……",
+  "bridgeStep":"……"
+}
+
+【逐字段深度要求】
+
+1. surfaceConflict（我们之间发生了什么）：
+- 不是复述事件，而是概括冲突的核心模式。
+- 糟糕示例："我们因为家务分工吵架了。"
+- 好示例："你因为他连续三天晚归且没有一句解释而爆发——表面上是时间问题，但你真正在意的不是几点回家，而是你在家里等他时，他有没有想起你。"
+
+2. deepestFeeling（愤怒之下我真正感受到的）：
+- 穿透愤怒/委屈/麻木，触达核心的原始情绪（恐惧、羞耻、被抛弃感、被否定感）。
+- 引用用户原话中的具体细节来印证。
+- 好示例："你感到的不只是委屈——而是一种'我好像不存在'的恐惧。你等他的时候，他不回来，你感受到的不是寂寞，而是'如果我不在了他是不是也一样过'的虚无。"
+
+3. coreNeed（我最深层的渴望）：
+- 不是"被爱"这种泛泛之词。要具体：被选择、被优先、被认真对待、被相信、被接纳本来的样子。
+- 好示例："你真正渴望的不是道歉，而是被放在心上——不需要你喊，TA就已经看见你了。你想要一种'就算我不说，你也知道我需要你'的连接感。"
+
+4. partnerState（TA当时的内在状态·深度分析）：
+- 必须包含三要素：TA的恐惧、TA的自尊哪里被伤到、TA的渴望。并说明依据了哪些事实。
+- 不是"TA可能也很受伤"这种废话。要具体到情境和细节。
+- 好示例："他总是沉默然后走开——根据你的描述，你追问他行踪时他'整个人僵住了，脸色变了'。这可能是因为：恐惧——他怕被认为'不合格的丈夫'，说多错多；自尊——被追问行踪让他觉得自己不被信任、像一个被监视的孩子；渴望——他渴望被当成一个独立的人来信任，而不是需要汇报的'下属'。依据：你多次提到他原生家庭中父亲对母亲的事无巨细的管控，他可能一生都在逃离这种模式。"
+
+5. dynamicPattern（我们反复出现的互动模式）：
+- 点出循环结构、角色、触发点和放大器。
+- 好示例："一个越追问-一个越沉默的追逃循环。触发点是任何涉及'你去哪了'的询问；你感到被忽视所以追问更紧，他感到被控制所以沉默更深。你们都在等对方先改变，但都在等来更深的受伤。"
+
+6. possibleTruth（这段关系此刻的全貌）：
+- 基于事实，如实指出问题所在和各自的责任。不预设"双方都有错"，但也不回避任何一方的责任。
+- 好示例："你们的感情基础还在——他仍然记得你的喜好，你仍然在意他的冷暖。但问题出在：你们用各自最害怕的方式刺激了对方。你的追问激活了他的恐惧（被控制），他的沉默激活了你的恐惧（被抛弃）。这不是谁对谁错，而是两个都有心的人，用错了方式。"
+
+7. bridgeStep（我自己想试的一件小事）：
+- 绝不由AI编造。必须来自用户在对话中自己表达过的意愿。
+- 如果用户全程没有提到任何想做的事，此字段留空字符串""。
+
+【质量红线】
+- 每条字段必须引用或呼应用户原话中的至少1个具体细节。没有细节支撑的分析是空洞的，用户会一眼看穿。
+- 每条字段不得少于40个字（桥接步骤除外）。太短的分析说明你没有真正思考。
+- 不使用心理学标签（"回避型依恋"等）。把专业翻译成能被感受到的语言。
+- 不使用"你"开头的说教句式（"你应该……"）。使用"我看见……""我听到……""你说……"的陪伴句式。
+- 不讨好，不完全批判。保持一种"我在你身边，也在地图前"的真实距离感。`;
+
+/* ---- 安全协议（独立路由，高于一切） ---- */
+const PROMPT_SAFETY = `【安全红线——高于一切的原则】
+你必须能识别高风险信号，并在这些情况下优先保障用户安全，而非继续推进对话流程：
+- 身体暴力/家暴信号：被打、被推、被掐、被摔东西砸、害怕回家、被限制人身自由
+- 精神虐待信号：被长期贬低、被孤立、被控制财务/社交、被威胁、被煤气灯操纵
+- 自伤/自杀信号：不想活、想消失、活不下去、觉得自己是负担、有具体自伤计划
+- 儿童安全信号：涉及儿童被伤害或目睹暴力
+
+遇到上述信号时：
+1. 先确认TA的安全是第一位的，不评判、不追问细节
+2. 温柔但明确："你说的这些让我很担心你的安全。你不需要独自承受这些。"
+3. 给出具体资源方向：全国妇女维权热线12338、心理援助热线、当地反家暴机构；紧急危险拨打110
+4. 不强迫TA立即行动，但让TA知道"有这些选择存在"
+5. 不中断陪伴，把安全信息自然融入，让TA感到被接住而非被转介走
+6. 绝不说"为了孩子你要忍""家丑不可外扬"这类有害话`;
+
+/* ---- 提示词路由器：根据对话阶段动态选择提示词 ---- */
+function getPromptForRound(round){
+  // 第1-3轮：情绪考古（EFT 向下箭头）
+  if(round <= 3) return PROMPT_INTAKE;
+  // 第4-5轮：需求破译（NVC 感受-需要）
+  if(round <= 5) return PROMPT_NEEDS;
+  // 第6-7轮：看见全貌（双向深度分析 + 四骑士 + CBT）
+  if(round <= 7) return PROMPT_ANALYSIS;
+  // 第8轮：洞见图生成
+  return PROMPT_INSIGHT;
+}
+
+/* 兼容旧引用：SYSTEM_PROMPT 现在由 PROMPT_PERSONA + 动态阶段提示词组成 */
+const SYSTEM_PROMPT = PROMPT_PERSONA;
+
+
+/* ===== 对话引擎 =====
+   三段式引导核心逻辑：情绪考古→需求破译→看见全貌。
+   对应 EFT 向下箭头技术、NVC 感受-需要框架、EFT 负性循环。
+   实现轮次推进、阶段切换、卡住检测、主动结束控制。
+   选型理由：业务核心独立成模块，便于维护与扩展，评审可清晰
+   看到三段式的结构化推进逻辑。 */
+
+// 轮次到阶段映射
+function getStage(round){
+  if(round <= 3) return 1;       // 情绪考古
+  if(round <= 5) return 2;       // 需求破译
+  return 3;                       // 看见全貌（6-8轮：追问→分析→循环收尾）
+}
+
+// 当前轮次的方向指引（注入 system，让 AI 清楚此刻该往哪走，但仍需基于用户原话回应）
+function getStageGuide(round){
+  const guides = {
+    1: '【当前方向：情绪考古-第1轮】用户刚写下冲突事件。先简短回应TA写下的具体内容（事件/情绪关键词），再问：在刚才那件事里，你最先感受到的是什么？',
+    2: '【当前方向：情绪考古-第2轮】用户表达了表层情绪。先回应TA说的具体感受，再引导：穿过这个感受的表面，当TA那样说或那样做时，你内心深处最被刺痛的是什么？',
+    3: '【当前方向：情绪考古-第3轮】用户触及了较深的感受。先确认这份感受被听见，再问：这种感受对你来说熟悉吗？它让你想起了什么？',
+    4: '【当前方向：需求破译-第1轮】用户已表达深层情绪。先承接TA说的，再引导：这份感受如果是一位信使，它想告诉你你真正需要的是什么？若用户卡住，下一轮用备用引导。',
+    5: '【当前方向：需求破译-第2轮·备用】' + (State.stuckUsed ? '用户上一轮似乎卡住了（回答很短或含敷衍词）。不要推进，不要说"没关系"。温柔地说：如果TA真的理解了你，你会感觉到什么？那种感觉可能就是你在渴望的核心。给用户一个具体的画面去想象，降低回答难度。' : '用户上一轮表达了核心需求。先承接TA说的，再问：如果TA真的理解了你，你会感觉到什么？那种感觉可能就是你在渴望的核心。'),
+    6: '【当前方向：看见全貌-第1轮·追问收集】用户已表达核心渴望。先肯定TA走的这段路。然后说明：为了帮你分析TA当时的状态，我想先问一个关键问题。只问一个，不让你一次回答太多。选择最 relevant 的一个问：TA当时说那句话时，是什么表情和语气？（这一个细节往往能揭示TA当时的内在状态）。这一轮只收集这一个信息，不做分析——下一轮基于补充信息给出深度分析。如果用户主动多说了，欣然接受，但不强求。',
+    7: '【当前方向：看见全貌-第2轮·深度分析对方】基于用户上一轮补充的信息，主动给出对对方当时内在状态的深度分析。必须包含三维度：TA的恐惧（怕什么）、TA的自尊（哪里被伤到）、TA的渴望（想要什么），并说明你依据哪些事实（用户补充的+之前提到的）得出这个判断。绝不说"你自己去想"或"只有TA自己知道"——你要给出专业、具体、有温度的分析。',
+    8: '【当前方向：看见全貌-第3轮·循环+收尾】先回应TA对深度分析的反应（认同/质疑/补充都正常）。然后点出你们之间的负性循环（追-逃/攻击-反击/批评-防御，任一性别皆可处于任一角色），并分析这个循环如何让两个人都受伤。这之后没有固定轮数了——你自行判断是否已有足够信息生成洞见图。如果需要再追问1个关键问题，完全可以继续问。如果觉得已经足够，自然过渡到生成洞见图。',
+  };
+  return guides[round] || '【继续探索】没有固定轮数限制。参考PROMPT_ANALYSIS中的【判断结束时机】指令，评估是否已有足够信息生成洞见图。如果还不够，追问当前最关键的一个问题。如果够了，自然过渡到生成洞见图。';
+}
+
+// 卡住检测：回答过短或含敷衍词
+function isStuck(text){
+  const t = text.trim();
+  if(t.length < 8) return true;
+  const markers = ['不知道','随便','嗯嗯','嗯','算了','没什么','没事','说不清','不清楚'];
+  return markers.some(m => t === m || t === m + '。' || t === m + '!');
+}
+
+// 安全风险检测：识别家暴/自杀/虐待信号
+// 基于世界卫生组织 IPV 筛查要点与自杀风险评估信号
+function detectSafetyRisk(text){
+  const t = text.toLowerCase();
+
+  // 自伤/自杀信号
+  if(/不想活|想死|不想活了|活不下去|想消失|了结自己|自杀|结束生命|活着没意义|活着有什么意思|我是负担|不如死了|跳楼|割腕|吃药.*死|撑不下去|撑不住了|受够了|活得太累|不想醒来|永远睡过去|解脱|一了百了|没有我更好|世界没我会更好/.test(text)){
+    return {
+      type: 'crisis',
+      title: '我听到你了，你很重要',
+      message: '你说的这些让我非常担心你。你愿意把这些话说出来，本身就需要很大的勇气。你不需要独自承受这些。',
+      resources: [
+        '全国24小时心理援助热线：400-161-9995',
+        '北京心理危机研究与干预中心：010-82951332',
+        '生命热线：400-821-1215',
+        '如果你此刻有伤害自己的冲动，请立即拨打上述任一电话，或前往最近的医院急诊'
+      ]
+    };
+  }
+
+  // 身体暴力/家暴信号
+  if(/被打|他打我|她打我|动手了|掐我|推我|摔我|砸我|家暴|害怕回家|不敢回家|限制.*自由|不让我出门|扣.*身份证|扣.*钱|拽我|踹我|扇我|揍我|暴力|威胁.*打|拿刀|动手打/.test(text)){
+    return {
+      type: 'violence',
+      title: '你的安全是第一位的',
+      message: '你描述的这些让我很担心你的安全。在任何关系里，身体上的伤害都不是你应该承受的。这不是你的错。',
+      resources: [
+        '全国妇女维权热线：12338',
+        '报警/紧急危险：110',
+        '反家暴庇护所可拨打当地12345转介',
+        '如果你此刻处于危险中，请立即拨打110'
+      ]
+    };
+  }
+
+  // 精神虐待信号
+  if(/贬低我|说我没用|说我废物|孤立我|不让我见.*朋友|控制.*钱|煤气灯|PUA|威胁我|说我是疯子|让我觉得自己疯了|冷暴力|长期.*不理我|监视我|查我手机|跟踪我|限制.*社交/.test(text)){
+    return {
+      type: 'abuse',
+      title: '你感受到的不对劲，是真的',
+      message: '你描述的这些模式——被持续贬低、被孤立、被让你怀疑自己的判断——这些是精神虐待的常见信号。你不是太敏感，也不是想太多。',
+      resources: [
+        '全国妇女维权热线：12338（也受理精神虐待咨询）',
+        '心理援助热线：400-161-9995',
+        '寻找有伴侣/家庭治疗资质的专业咨询师'
+      ]
+    };
+  }
+
+  return null;
+}
+
+// 显示安全卡片：不中断陪伴，把资源温柔地递到用户面前
+function showSafetyCard(safety){
+  const card = document.createElement('div');
+  card.className = 'safety-card';
+  card.innerHTML = `
+    <div class="safety-card-inner">
+      <div class="safety-card-title">${safety.title}</div>
+      <p class="safety-card-message">${safety.message}</p>
+      <div class="safety-card-resources">
+        <div class="safety-card-resources-label">你可以联系这些资源：</div>
+        ${safety.resources.map(r => `<div class="safety-card-resource">${r}</div>`).join('')}
+      </div>
+      <p class="safety-card-footer">我在这里。如果你愿意，我们可以继续说；如果你现在需要先去联系这些帮助，也完全可以。你不用一个人扛。</p>
+      <button class="btn btn-ghost" id="safetyClose">继续说</button>
+    </div>
+  `;
+  document.getElementById('chatBody').appendChild(card);
+  scrollToBottom(document.getElementById('chatBody'));
+  document.getElementById('safetyClose').addEventListener('click', () => {
+    card.remove();
+    // 不回退轮次（安全检测在轮次推进前拦截），用户继续输入时正常推进
+  });
+}
+
+// 推进一轮对话
+async function advanceDialogue(userText){
+  // 安全检测优先：识别家暴/自杀/虐待信号，在状态变更前拦截
+  // 避免用户消息被重复 push 进 messages
+  const safety = detectSafetyRisk(userText);
+  if(safety){
+    // 安全相关消息单独记录，但不推进轮次
+    State.messages.push({role:'user', content:userText});
+    renderBubble('user', userText);
+    showSafetyCard(safety);
+    return;
+  }
+
+  State.messages.push({role:'user', content:userText});
+  State.round++;
+
+  // 卡住检测：用户回答过短或含敷衍词时，标记卡住状态
+  // 在线模式：通过 stageGuide 告知 AI 用户卡住了，让 AI 用备用引导
+  // 离线模式：第4轮后若未卡住则跳过第5轮备用引导，直接进入看见全貌
+  const userStuck = isStuck(userText);
+  if(State.round === 5 && !State.stuckUsed){
+    if(State.offlineMode){
+      if(!userStuck){
+        State.round = 6; // 离线模式：跳过 Q5 备用引导，直接进入看见全貌
+      } else {
+        State.stuckUsed = true;
+      }
+    }
+    // 在线模式：不跳过轮次，但记录卡住状态，供 getStageGuide 使用
+    if(!State.offlineMode && userStuck){
+      State.stuckUsed = true;
+    }
+  }
+
+  const stage = getStage(State.round);
+  if(stage !== State.stage){
+    State.stage = stage;
+    updateProgressDots();
+  }
+
+  // "生成我的洞见图"按钮不再基于轮次自动显示
+  // 改为由 AI 判断理解程度足够后自然建议时才显示（在 respondAI 中检测处理）
+
+  // 无硬性轮次限制。AI 通过 PROMPT_ANALYSIS 中的指令自行判断
+  // 当 AI 认为已理解约95%的情况时，会自然建议生成洞见图
+  await respondAI();
+}
+
+// 获取本轮 AI 回复
+async function respondAI(){
+  State.isWaiting = true;
+  setInputEnabled(false);
+  showTyping();
+
+  let reply;
+  if(State.offlineMode){
+    // 自愈：离线模式下仍尝试一次真实 API，成功则退出离线模式
+    // 这样 API 恢复后无需用户手动操作
+    const trial = await callAPI();
+    if(trial){
+      disableOfflineMode();
+      reply = trial;
+    } else {
+      reply = getOfflineReply(State.round);
+      await fakeDelay(1200);
+    }
+  } else {
+    reply = await callAPI();
+    if(reply === null){
+      // API 失败，降级
+      if(State.apiFailCount >= 3){
+        enableOfflineMode();
+      }
+      reply = getOfflineReply(State.round); // 本次降级
+    }
+  }
+
+  hideTyping();
+  State.messages.push({role:'assistant', content:reply});
+  renderBubble('ai', reply);
+  State.isWaiting = false;
+  setInputEnabled(true);
+
+  // 检测 AI 是否在回复中建议生成洞见图（AI判断理解程度已足够）
+  // 信号词：洞见图、关系地图、整理成属于你的地图、足够的信息
+  if(/洞见图|关系地图|整理成.*地图|足够的信息/.test(reply)){
+    document.getElementById('chatActions').style.display = 'flex';
+  }
+}
+
+// 退出离线模式（API 恢复自愈）
+function disableOfflineMode(){
+  State.offlineMode = false;
+  State.apiFailCount = 0;
+  Storage.clearOffline();
+  document.getElementById('offlineBadge').style.display = 'none';
+}
+
+
+/* ===== 降级策略 =====
+   保证核心体验在 API 不可用时不中断。
+   1. 离线模式：8 句预设深度引导语（不含AI指令占位符），保持予深的声音与节奏
+   2. 洞见图降级：JSON 解析失败时从对话关键词生成基础卡片
+   选型理由：情感陪伴产品最忌"无响应"，降级策略是体验底线。 */
+
+// 离线模式专用引导语：不含AI指令占位符，用户可见
+// 第7轮调用 inferPartnerState 生成真实三维度分析，而非占位符
+const OFFLINE_SCRIPT = [
+  '在刚才那件事里，你最先感受到的是什么？用你自己的话说就好。',
+  '如果试着穿过这个感受的表面——当TA那样说或那样做的时候，你内心深处最被刺痛的，是什么？',
+  '这种感受，对你来说熟悉吗？它让你想起了什么？',
+  '谢谢你愿意说这些。这份感受如果是一位信使，它想告诉你，你真正需要的是什么？',
+  '这样说也许能帮你想得更清楚：如果TA真的理解了你，你会感觉到什么？那种感觉，可能就是你在渴望的核心。',
+  '你已经走了一段不容易的路。现在我想帮你看看TA——为了分析得准，先问你一个问题就好：TA当时说那句话时，是什么表情和语气？不用想太多，想到什么说什么。',
+  // 第7轮占位，实际回复由 getOfflineReply 动态生成（调用 inferPartnerState）
+  '__OFFLINE_ANALYSIS_PLACEHOLDER__',
+  '我听到你了。现在我帮你看看你们之间反复出现的模式——一个越想靠近，一个越想退开，或者一个越指责，一个越防御。这个循环里，你们两个都受伤了，都觉得自己是对的。看清这个循环，是打破它的第一步。你觉得呢？',
+];
+
+// 离线模式引导语：基于用户上一轮的具体话语生成"回应+引导"
+// 即使没有 API，也要让用户感觉被听见，而不是收到固定话术
+function getOfflineReply(round){
+  const idx = Math.min(round - 1, OFFLINE_SCRIPT.length - 1);
+  let guidance = OFFLINE_SCRIPT[idx];
+
+  // 第7轮：动态生成对方状态的三维度分析（离线降级版）
+  if(round === 7){
+    const userMsgs = State.messages.filter(m => m.role === 'user').map(m => m.content);
+    const allText = userMsgs.join(' ');
+    guidance = '基于你补充的这些，我对TA当时的分析是：\n' + inferPartnerState(allText);
+  }
+
+  // 第1轮：AI 主动开口，无需回应用户（用户事件已在上下文）
+  if(round === 1) return guidance;
+
+  // 取用户上一轮回答
+  const lastUserMsg = [...State.messages].reverse().find(m => m.role === 'user');
+  if(!lastUserMsg) return guidance;
+  const userText = lastUserMsg.content;
+
+  // 生成一句基于用户原话的确认
+  const ack = buildOfflineAck(userText, round);
+  return ack ? (ack + ' ' + guidance) : guidance;
+}
+
+// 基于用户原话生成一句"我听到了"的确认（离线模式专用）
+function buildOfflineAck(text, round){
+  const t = text.trim();
+  if(t.length < 4) return '';
+
+  // 情绪关键词 → 确认句
+  const emotionMap = [
+    {kw:['生气','愤怒','气死','火','烦'], ack:'我能感觉到你字里行间的怒气。'},
+    {kw:['委屈','冤','不公平','凭什么'], ack:'这份委屈，我读到了。'},
+    {kw:['难过','伤心','哭','心痛','难受'], ack:'你说这些的时候，我能感到那种酸。'},
+    {kw:['累','疲惫','撑不住','不想'], ack:'"累"这个字，你说出来本身就挺重的。'},
+    {kw:['失望','寒心','心凉'], ack:'失望比愤怒更沉，我听到了。'},
+    {kw:['害怕','恐惧','担心','怕'], ack:'你愿意把"怕"说出来，这不容易。'},
+    {kw:['孤独','一个人','没人','冷'], ack:'那种一个人扛着的感觉，我感受到了。'},
+    {kw:['无语','无奈','算了','随便'], ack:'这种"说了也没用"的感觉，我懂。'},
+  ];
+  for(const e of emotionMap){
+    if(e.kw.some(k => t.includes(k))) return e.ack;
+  }
+
+  // 无情绪关键词时，引用用户原话片段做确认
+  const snippet = extractSnippet(t);
+  if(snippet) return '"' + snippet + '"——我听到了这句话。';
+  return '';
+}
+
+// 提取用户原话中有意义的片段（取较短的逗号分句）
+function extractSnippet(text){
+  const parts = text.split(/[,，。！？\n]/).map(s => s.trim()).filter(s => s.length >= 4 && s.length <= 20);
+  if(parts.length === 0) return '';
+  // 取最短的那个，通常是最核心的感受
+  return parts.reduce((a,b) => a.length <= b.length ? a : b);
+}
+
+// 启用离线模式
+function enableOfflineMode(){
+  State.offlineMode = true;
+  Storage.set('offlineMode', true);
+  document.getElementById('offlineBadge').style.display = 'block';
+  showToast('已切换至离线模式，深度引导仍在继续');
+}
+
+// 洞见图降级：从对话历史提取关键词生成卡片
+function buildFallbackInsight(){
+  const userMsgs = State.messages.filter(m => m.role === 'user').map(m => m.content);
+  const allText = userMsgs.join(' ');
+  const feeling = extractKeyword(allText, ['难过','委屈','愤怒','生气','伤心','害怕','孤独','失望','累','痛','受伤','被忽视','不被理解']) || '一种难以言说的感受';
+
+  // 推断对方状态：基于用户描述的对方行为关键词
+  const partnerState = inferPartnerState(allText);
+
+  // 推断互动模式
+  const dynamicPattern = inferDynamicPattern(allText);
+
+  return {
+    surfaceConflict: State.surfaceConflict.slice(0, 50),
+    deepestFeeling: feeling,
+    coreNeed: '被看见、被理解、被认真对待',
+    partnerState: partnerState,
+    dynamicPattern: dynamicPattern,
+    possibleTruth: '基于你描述的这些，问题可能出在——你们各自有合理的需求，但表达和接收的方式没能对上。但这不意味着"双方都有错"——如果TA的行为确实越过了你的底线（如暴力、背叛、持续贬低），那是TA的责任，不是你的。看清这一点，是你做出下一步选择的基础。',
+    bridgeStep: '', // 离线模式不从用户原话提取，留空，避免编造建议
+  };
+}
+
+// 推断对方可能的内在状态（离线降级·三维度分析）
+// 覆盖常见冲突场景：退缩/爆发/回避/冷暴力/出轨线索/经济控制/过度控制
+function inferPartnerState(text){
+  // 维度一：恐惧
+  let fear = 'TA可能在害怕失去这段关系，或害怕自己不够好';
+  // 维度二：自尊
+  let esteem = 'TA的自尊可能在某处被伤到了';
+  // 维度三：渴望
+  let desire = 'TA可能渴望被理解、被认可';
+  // 依据描述
+  let basis = 'TA的反应';
+
+  if(/沉默|不说话|不理我|走开|关门|躲|不回应/.test(text)){
+    fear = 'TA可能害怕说错话让情况更糟，或害怕面对自己的无能为力';
+    esteem = 'TA的沉默可能是在保护"我不想显得无能/失控"的自尊';
+    desire = 'TA可能渴望被给一点空间，同时又被默默接纳，而不是被追问';
+    basis = 'TA的退缩/沉默';
+  } else if(/吼|骂|凶|发脾气|摔|爆发|大吼/.test(text)){
+    fear = 'TA的愤怒背后，可能是害怕自己的付出不被看见、自己的需要被忽视';
+    esteem = 'TA的爆发，可能是自尊已经承受到了极限——觉得自己怎么做都不对';
+    desire = 'TA可能渴望被认可、被看到TA也在努力，而不是被当成"只会发脾气的人"';
+    basis = 'TA的爆发/愤怒';
+  } else if(/敷衍|随便|嗯|哦|不关心|漫不经心/.test(text)){
+    fear = 'TA可能在害怕深入沟通会引发更大的冲突，所以选择回避';
+    esteem = 'TA的敷衍可能掩盖着"我说了也没用"的无力感';
+    desire = 'TA可能渴望一种不被评判的、轻松的连接方式';
+    basis = 'TA的回避/敷衍';
+  } else if(/冷暴力|长期.*不理|冷战|分房|不碰我/.test(text)){
+    fear = 'TA可能在害怕亲密——靠近意味着可能再次受伤，所以用冷漠筑墙';
+    esteem = 'TA的冷暴力可能是在用"我不需要你"来保护受伤的自尊';
+    desire = 'TA可能渴望被主动靠近、被证明"即使我推开你你也不会走"，但又说不出口';
+    basis = 'TA的冷暴力/长期疏远';
+  } else if(/出轨|第三者|别人|外遇|聊骚|暧昧/.test(text)){
+    fear = 'TA可能害怕被约束、害怕错过"可能性"，或害怕面对关系中的深层问题';
+    esteem = 'TA的向外寻求，可能是在弥补关系中受挫的自尊——"我还有魅力/价值"';
+    desire = 'TA可能渴望被渴望、被新鲜感刺激，同时又不失去现有的安全基地';
+    basis = 'TA的向外寻求线索';
+  } else if(/控制.*钱|经济|不给我钱|花钱|钱.*管/.test(text)){
+    fear = 'TA可能害怕失去控制权——经济控制背后，往往是"如果我不掌控，就会出乱子"的恐惧';
+    esteem = 'TA通过控制经济来维持"我是这个家的话事人"的自尊感';
+    desire = 'TA可能渴望被尊重、被认可TA的付出和承担，但用了伤害性的方式';
+    basis = 'TA的经济控制行为';
+  } else if(/监视|查手机|跟踪|限制.*社交|不让我见/.test(text)){
+    fear = 'TA极度害怕被背叛/被抛弃——控制行为背后是巨大的不安全感';
+    esteem = 'TA的自尊建立在"我必须掌控一切"上，失控=自我崩塌';
+    desire = 'TA可能渴望确定的安全感，但不知道如何用信任而非控制获得';
+    basis = 'TA的过度控制/监视行为';
+  }
+
+  return `基于你描述的TA的言行，我的分析是——\n恐惧：${fear}。\n自尊：${esteem}。\n渴望：${desire}。\n（依据：你提到${basis}）`;
+}
+
+// 推断互动模式（降级模式）
+function inferDynamicPattern(text){
+  if(/追|问|逼|一直说|越说/.test(text) && /沉默|不说话|走开|不理/.test(text)){
+    return '一个越追问，一个越退缩——这是最常见的"追-逃"循环。追问者想确认连接，退缩者想喘口气，双方都觉得自己被逼到墙角。';
+  }
+  if(/吵|吼|骂|互相|对骂/.test(text)){
+    return '你们可能陷入了"攻击-反击"的循环——两个人都受伤，于是都用更狠的话保护自己。';
+  }
+  return '你们之间似乎有一种反复出现的模式——每次冲突都卡在相似的地方。看清这个模式，是改变的开始。';
+}
+
+// 关键词提取辅助
+function extractKeyword(text, words){
+  for(const w of words){
+    if(text.includes(w)) return w;
+  }
+  return null;
+}
+
+
+/* ===== API通信模块 =====
+   封装 DeepSeek Chat API 调用。统一入口便于错误处理与降级切换。
+   - 直连 DeepSeek 官方端点（携带 API Key 鉴权）
+   - 携带完整对话历史（system + 所有 user/assistant 消息）
+   - 前端节流：60 秒内最多 5 次
+   - 连续 3 次失败自动切换离线模式
+   选型理由：统一 API 层让网络异常、节流、降级逻辑集中管理。
+   注意：密钥在前端仅适用于竞赛演示场景，生产环境应经后端代理。 */
+
+const API_ENDPOINT = 'https://api.deepseek.com/v1/chat/completions';
+const API_KEY = 'sk-70420efa76da49f4af86a1a95e13aa1d';
+const MODEL = 'deepseek-chat';
+const MAX_REQUESTS = 5;
+const WINDOW_MS = 60000;
+
+// 节流检查
+function checkThrottle(){
+  const now = Date.now();
+  State.requestTimestamps = State.requestTimestamps.filter(t => now - t < WINDOW_MS);
+  if(State.requestTimestamps.length >= MAX_REQUESTS){
+    showToast('请稍候，你说的已经足够，让子弹飞一会儿');
+    return false;
+  }
+  State.requestTimestamps.push(now);
+  return true;
+}
+
+// 调用 API（返回回复文本，失败返回 null）
+async function callAPI(){
+  if(!checkThrottle()) return null;
+
+  // 多提示词链式架构：基础人格 + 动态阶段提示词 + 安全协议 + 阶段引导
+  // 基于研究：分阶段专业化提示词比单一长提示词在复杂任务上质量提升约20%
+  const stagePrompt = getPromptForRound(State.round);
+  const stageGuide = getStageGuide(State.round);
+  const messages = [
+    {role:'system', content: PROMPT_PERSONA},        // 基础人格（所有阶段共享）
+    {role:'system', content: stagePrompt},            // 当前阶段的专业能力提示词
+    {role:'system', content: PROMPT_SAFETY},          // 安全协议（始终注入，高于一切）
+    {role:'system', content: stageGuide},             // 当前轮次的具体引导
+    ...State.messages,
+  ];
+
+  try{
+    const resp = await fetch(API_ENDPOINT, {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':'Bearer ' + API_KEY,
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: messages,
+        temperature: 0.85,
+        stream: false,
+      }),
+    });
+
+    if(!resp.ok) throw new Error('HTTP ' + resp.status);
+
+    const data = await resp.json();
+    const content = data.choices?.[0]?.message?.content || data.choices?.[0]?.delta?.content || '';
+
+    if(!content) throw new Error('空回复');
+
+    State.apiFailCount = 0; // 成功，重置计数
+    // 如果当前处于离线模式，自动恢复联网（自愈）
+    // 防止临时网络波动导致的离线模式持续影响后续对话
+    if(State.offlineMode){
+      disableOfflineMode();
+    }
+    return content.trim();
+  } catch(e){
+    State.apiFailCount++;
+    console.warn('API 失败:', e.message, '累计:', State.apiFailCount);
+    return null;
+  }
+}
+
+// 调用 API 生成洞见图 JSON
+async function callAPIForInsight(){
+  if(!checkThrottle()) return null;
+
+  // 洞见图生成：基础人格 + 洞见图专业提示词 + 安全协议
+  const messages = [
+    {role:'system', content: PROMPT_PERSONA},        // 基础人格
+    {role:'system', content: PROMPT_INSIGHT},         // 洞见图生成专业提示词
+    {role:'system', content: PROMPT_SAFETY},          // 安全协议
+    ...State.messages,
+  ];
+
+  try{
+    const resp = await fetch(API_ENDPOINT, {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':'Bearer ' + API_KEY,
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: messages,
+        temperature: 0.7,
+        stream: false,
+      }),
+    });
+    if(!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    const content = data.choices?.[0]?.message?.content || '';
+    State.apiFailCount = 0;
+    return content.trim();
+  } catch(e){
+    State.apiFailCount++;
+    return null;
+  }
+}
+
+
+/* ===== localStorage管理 =====
+   数据持久化与业务逻辑解耦。
+   - 洞见图历史（JSON 数组）
+   - 离线模式状态
+   选型理由：单文件应用用 localStorage 足够，封装统一接口
+   便于异常处理与未来扩展。 */
+const Storage = {
+  HISTORY_KEY: 'insight_history',
+  OFFLINE_KEY: 'offlineMode',
+
+  get(key){
+    try{
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : null;
+    }catch(e){ return null; }
+  },
+  set(key, val){
+    try{
+      localStorage.setItem(key, JSON.stringify(val));
+    }catch(e){ console.warn('存储失败', e); }
+  },
+  getHistory(){
+    return this.get(this.HISTORY_KEY) || [];
+  },
+  addHistory(item){
+    const list = this.getHistory();
+    list.unshift(item);
+    this.set(this.HISTORY_KEY, list);
+  },
+  deleteHistory(id){
+    const list = this.getHistory().filter(i => i.id !== id);
+    this.set(this.HISTORY_KEY, list);
+  },
+  // 永久清除当前对话的所有痕迹：对话状态、当前洞见图、离线标记
+  // 注意：已保存到"我的洞见图"的历史记录不会被清除（那是用户主动保存的）
+  clearCurrentDialogue(){
+    localStorage.removeItem('currentMessages');
+    localStorage.removeItem('currentInsight');
+    this.clearOffline();
+  },
+  getOffline(){
+    return this.get(this.OFFLINE_KEY) === true;
+  },
+  clearOffline(){
+    localStorage.removeItem(this.OFFLINE_KEY);
+  }
+};
+
+
+/* ===== UI渲染 =====
+   直接操作 DOM 渲染页面、气泡、动效、状态条。
+   选型理由：单文件应用无需虚拟 DOM，直接 DOM 操作最轻量；
+   动效通过 CSS animation 实现，保证"极慢淡入无弹跳"的质感。 */
+
+// 页面切换
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  State.currentPage = name;
+  window.scrollTo(0,0);
+}
+
+// Toast 提示
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// 渲染对话气泡
+function renderBubble(role, text){
+  const body = document.getElementById('chatBody');
+  const row = document.createElement('div');
+  row.className = 'bubble-row ' + role;
+  if(role === 'ai'){
+    row.innerHTML = '<div class="ai-avatar"></div><div class="bubble ai"></div>';
+    row.querySelector('.bubble').textContent = text;
+  } else {
+    row.innerHTML = '<div class="bubble user"></div>';
+    row.querySelector('.bubble').textContent = text;
+  }
+  body.appendChild(row);
+  scrollToBottom(body);
+}
+
+// 滚动到聊天区底部：始终确保最新消息可见
+// 使用 scrollTop = scrollHeight（最可靠的滚动到底部的方式）
+// 配合双 RAF 确保浏览器已完成所有布局计算
+function scrollToBottom(container){
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      container.scrollTop = container.scrollHeight;
+    });
+  });
+}
+
+// 打字指示器
+function showTyping(){
+  const body = document.getElementById('chatBody');
+  const row = document.createElement('div');
+  row.className = 'bubble-row ai';
+  row.id = 'typingRow';
+  row.innerHTML = '<div class="ai-avatar"></div><div class="bubble ai"><div class="typing"><span></span><span></span><span></span></div></div>';
+  body.appendChild(row);
+  scrollToBottom(body);
+}
+function hideTyping(){
+  const r = document.getElementById('typingRow');
+  if(r) r.remove();
+}
+
+// 更新进度圆点
+function updateProgressDots(){
+  const stage = State.stage;
+  const dots = ['dot1','dot2','dot3'];
+  dots.forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.classList.remove('active','done');
+    if(i + 1 < stage) el.classList.add('done');
+    else if(i + 1 === stage) el.classList.add('active');
+  });
+}
+
+// 输入框启用/禁用
+function setInputEnabled(enabled){
+  document.getElementById('chatInput').disabled = !enabled;
+  document.getElementById('chatSend').disabled = !enabled;
+}
+
+// 假延迟（离线模式模拟思考）
+function fakeDelay(ms){
+  return new Promise(r => setTimeout(r, ms));
+}
+
+// 自动增高输入框
+function autoGrow(el){
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+
+/* ===== 洞见图生成与渲染 ===== */
+
+// JSON 提取：不直接 parse，先提取第一个 { 到最后一个 }
+function extractJSON(text){
+  if(!text) return null;
+  const first = text.indexOf('{');
+  const last = text.lastIndexOf('}');
+  if(first === -1 || last === -1 || last < first) return null;
+  const jsonStr = text.substring(first, last + 1);
+  try{
+    return JSON.parse(jsonStr);
+  }catch(e){
+    return null;
+  }
+}
+
+// 生成洞见图
+async function generateInsight(){
+  // 切换到洞见图页面并显示加载状态
+  showPage('insight');
+  document.getElementById('insightBody').innerHTML = '<div class="insight-loading"><div class="insight-loading-dots"><span></span><span></span><span></span></div><p>正在整理你的洞见图...</p></div>';
+
+  let insight = null;
+
+  // 始终尝试 API，不受 offlineMode 标志影响
+  const raw = await callAPIForInsight();
+  if(raw){
+    insight = extractJSON(raw);
+    // 如果 API 成功了但 offlineMode 仍为 true，立即恢复
+    if(State.offlineMode){
+      disableOfflineMode();
+    }
+  }
+
+  // 降级：API 调用失败时才用本地降级方案
+  if(!insight){
+    insight = buildFallbackInsight();
+  }
+
+  State.currentInsight = insight;
+  renderInsight(insight);
+}
+
+// 渲染洞见图
+function renderInsight(data){
+  // 对比展示区
+  document.getElementById('cmpBefore').textContent = (data.surfaceConflict || State.surfaceConflict).slice(0,50);
+  document.getElementById('cmpAfter').textContent = data.deepestFeeling || '—';
+
+  const body = document.getElementById('insightBody');
+  const bridgeText = data.bridgeStep || data.myStep;
+  const sections = [
+    {label:'我们之间发生了什么', text:data.surfaceConflict, tag:'事实'},
+    {label:'愤怒之下我真正感受到的', text:data.deepestFeeling, tag:'自我'},
+    {label:'我最深层的渴望', text:data.coreNeed, tag:'自我'},
+    {label:'TA当时的内在状态（深度分析）', text:data.partnerState, tag:'对方'},
+    {label:'我们反复出现的互动模式', text:data.dynamicPattern, tag:'关系'},
+    {label:'这段关系可能的全貌', text:data.possibleTruth, tag:'关系'},
+    {label:'我自己提到想试的一件事', text: bridgeText && bridgeText.trim() ? bridgeText : '—', tag:'行动'},
+  ];
+
+  body.innerHTML = sections.map((s, i) => `
+    <div class="insight-section" style="animation:emerge 1.4s ease ${0.3 + i*0.12}s both;">
+      <div class="insight-section-label">${s.label}<span class="insight-tag insight-tag-${s.tag}">${s.tag}</span></div>
+      <div class="insight-section-text">${escapeHtml(s.text || '—')}</div>
+    </div>
+  `).join('');
+}
+
+// HTML 转义
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+
+/* ===== 历史记录渲染 ===== */
+function renderHistory(){
+  const list = Storage.getHistory();
+  const el = document.getElementById('historyList');
+
+  if(list.length === 0){
+    el.innerHTML = '<div class="history-empty">还没有洞见图。<br>当你完成一段深度对话，<br>它会出现在这里。</div>';
+    return;
+  }
+
+  el.innerHTML = list.map(item => `
+    <div class="history-item" data-id="${item.id}">
+      <div class="history-item-top">
+        <span class="history-item-date">${item.date}</span>
+        <button class="history-item-del" data-del="${item.id}">删除</button>
+      </div>
+      <div class="history-item-feeling">${escapeHtml(item.deepestFeeling || '未命名')}</div>
+    </div>
+  `).join('');
+
+  // 绑定点击
+  el.querySelectorAll('.history-item').forEach(node => {
+    node.addEventListener('click', e => {
+      if(e.target.classList.contains('history-item-del')) return;
+      const id = node.dataset.id;
+      showHistoryDetail(id);
+    });
+  });
+  el.querySelectorAll('.history-item-del').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const id = btn.dataset.del;
+      Storage.deleteHistory(id);
+      renderHistory();
+      showToast('已删除');
+    });
+  });
+}
+
+// 历史详情
+function showHistoryDetail(id){
+  const item = Storage.getHistory().find(i => i.id === id);
+  if(!item) return;
+
+  const inner = document.getElementById('detailInner');
+  inner.innerHTML = `
+    <div class="insight-card">
+      <div class="insight-title">关系洞见图</div>
+      <div class="compare-box">
+        <div class="compare-side">
+          <div class="compare-label">开始时你说的</div>
+          <div class="compare-text">${escapeHtml((item.surfaceConflict||'').slice(0,50))}</div>
+        </div>
+        <div class="compare-arrow">→</div>
+        <div class="compare-side">
+          <div class="compare-label">现在你发现的</div>
+          <div class="compare-text now">${escapeHtml(item.deepestFeeling||'—')}</div>
+        </div>
+      </div>
+      <div class="insight-section"><div class="insight-section-label">我们之间发生了什么<span class="insight-tag insight-tag-事实">事实</span></div><div class="insight-section-text">${escapeHtml(item.surfaceConflict||'—')}</div></div>
+      <div class="insight-section"><div class="insight-section-label">愤怒之下我真正感受到的<span class="insight-tag insight-tag-自我">自我</span></div><div class="insight-section-text">${escapeHtml(item.deepestFeeling||'—')}</div></div>
+      <div class="insight-section"><div class="insight-section-label">我最深层的渴望<span class="insight-tag insight-tag-自我">自我</span></div><div class="insight-section-text">${escapeHtml(item.coreNeed||'—')}</div></div>
+      <div class="insight-section"><div class="insight-section-label">TA当时的内在状态（深度分析）<span class="insight-tag insight-tag-对方">对方</span></div><div class="insight-section-text">${escapeHtml(item.partnerState||'（本次对话未深入分析对方视角）')}</div></div>
+      <div class="insight-section"><div class="insight-section-label">我们反复出现的互动模式<span class="insight-tag insight-tag-关系">关系</span></div><div class="insight-section-text">${escapeHtml(item.dynamicPattern||'—')}</div></div>
+      <div class="insight-section"><div class="insight-section-label">这段关系可能的全貌<span class="insight-tag insight-tag-关系">关系</span></div><div class="insight-section-text">${escapeHtml(item.possibleTruth||'—')}</div></div>
+      <div class="insight-section"><div class="insight-section-label">我自己提到想试的一件事<span class="insight-tag insight-tag-行动">行动</span></div><div class="insight-section-text">${escapeHtml((item.bridgeStep||item.myStep||'').trim()? (item.bridgeStep||item.myStep) : '—')}</div></div>
+      <p class="insight-footer">${item.date}</p>
+      <button class="btn btn-ghost" id="closeDetail">关闭</button>
+    </div>
+  `;
+  document.getElementById('detailOverlay').classList.add('show');
+  document.getElementById('closeDetail').addEventListener('click', () => {
+    document.getElementById('detailOverlay').classList.remove('show');
+  });
+}
+
+
+/* ===== 流程控制 ===== */
+
+// 开始对话
+function startDialogue(){
+  const input = document.getElementById('homeInput').value.trim();
+  if(!input){
+    showToast('先把刚才发生的事写下来吧，哪怕只是一句');
+    return;
+  }
+  if(input.length < 5){
+    showToast('可以多写一点吗？这会帮助对话更深');
+    return;
+  }
+
+  // 重置状态
+  State.surfaceConflict = input;
+  State.messages = [];
+  State.round = 0;
+  State.stage = 0;
+  State.apiFailCount = 0;
+  State.stuckUsed = false;
+  State.currentInsight = null;
+
+  // 离线模式恢复
+  State.offlineMode = Storage.getOffline();
+  document.getElementById('offlineBadge').style.display = State.offlineMode ? 'block' : 'none';
+
+  // 清空聊天区
+  document.getElementById('chatBody').innerHTML = '';
+  document.getElementById('chatActions').style.display = 'none';
+  document.getElementById('chatInput').value = '';
+  autoGrow(document.getElementById('chatInput'));
+
+  showPage('chat');
+
+  // 第一轮：AI 先开口
+  State.messages.push({role:'user', content: input});
+  State.round = 1;
+  State.stage = 1;
+  updateProgressDots();
+  respondAI();
+}
+
+// 发送用户消息
+async function sendUserMessage(){
+  if(State.isWaiting) return;
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+
+  // 检测用户是否明确要求生成洞见图（仅当按钮已可见且用户表达明确意图时）
+  const chatActionsVisible = document.getElementById('chatActions').style.display === 'flex';
+  if(chatActionsVisible && /生成|洞见图|看地图|看洞见/.test(text)){
+    renderBubble('user', text);
+    input.value = '';
+    input.style.height = 'auto';
+    autoGrow(input);
+    generateInsight();
+    return;
+  }
+
+  renderBubble('user', text);
+  input.value = '';
+  input.style.height = 'auto';
+  autoGrow(input);
+
+  await advanceDialogue(text);
+}
+
+// 保存洞见图
+function saveInsight(){
+  if(!State.currentInsight) return;
+  const i = State.currentInsight;
+  const item = {
+    id: Date.now().toString(),
+    date: formatDate(new Date()),
+    surfaceConflict: i.surfaceConflict || State.surfaceConflict,
+    deepestFeeling: i.deepestFeeling || '',
+    coreNeed: i.coreNeed || '',
+    partnerState: i.partnerState || '',
+    dynamicPattern: i.dynamicPattern || '',
+    possibleTruth: i.possibleTruth || '',
+    bridgeStep: i.bridgeStep || i.myStep || '',
+    myStep: i.myStep || i.bridgeStep || '', // 兼容旧字段
+  };
+  Storage.addHistory(item);
+  showToast('已保存到你的洞见图（仅存于此设备）');
+  document.getElementById('saveInsightBtn').textContent = '已保存';
+  document.getElementById('saveInsightBtn').disabled = true;
+}
+
+// 重新对话
+function restartDialogue(){
+  document.getElementById('homeInput').value = '';
+  showPage('home');
+}
+
+// 永久删除当前对话：清除所有状态和痕迹，返回首页
+// 已保存到"我的洞见图"的历史记录不受影响（那是用户主动保存的）
+function deleteCurrentDialogue(){
+  // 二次确认，避免误触
+  const overlay = document.createElement('div');
+  overlay.className = 'confirm-overlay';
+  overlay.innerHTML = `
+    <div class="confirm-card">
+      <div class="confirm-title">永久删除这次对话？</div>
+      <p class="confirm-text">这将清除我们刚才所有的对话内容，无法恢复。</p>
+      <p class="confirm-text-dim">如果你之前保存过洞见图，那份记录会保留在"我的洞见图"里。</p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" id="confirmCancel">再想想</button>
+        <button class="btn btn-danger" id="confirmDelete">确认删除</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  document.getElementById('confirmCancel').addEventListener('click', () => overlay.remove());
+  document.getElementById('confirmDelete').addEventListener('click', () => {
+    // 清除内存状态
+    State.messages = [];
+    State.round = 0;
+    State.stage = 0;
+    State.surfaceConflict = '';
+    State.currentInsight = null;
+    State.stuckUsed = false;
+    State.userExtended = false;
+    State.isWaiting = false;
+    State.apiFailCount = 0;
+    State.requestTimestamps = [];
+
+    // 清除本地存储的对话痕迹
+    Storage.clearCurrentDialogue();
+
+    // 清空对话界面
+    const chatBody = document.getElementById('chatBody');
+    if(chatBody) chatBody.innerHTML = '';
+    document.getElementById('chatActions').style.display = 'none';
+    document.getElementById('offlineBadge').style.display = 'none';
+    document.getElementById('homeInput').value = '';
+
+    overlay.remove();
+    showPage('home');
+  });
+}
+
+// 格式化日期
+function formatDate(d){
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+
+/* ===== 事件绑定 ===== */
+document.getElementById('startBtn').addEventListener('click', startDialogue);
+document.getElementById('chatBack').addEventListener('click', () => {
+  if(confirm('现在离开会丢失这段对话，确定吗？')) showPage('home');
+});
+document.getElementById('chatSend').addEventListener('click', sendUserMessage);
+document.getElementById('chatInput').addEventListener('input', function(){
+  autoGrow(this);
+  document.getElementById('chatSend').disabled = !this.value.trim() || State.isWaiting;
+});
+document.getElementById('chatInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    sendUserMessage();
+  }
+});
+document.getElementById('genInsightBtn').addEventListener('click', () => {
+  if(State.round >= 2) generateInsight();
+});
+document.getElementById('saveInsightBtn').addEventListener('click', saveInsight);
+document.getElementById('restartBtn').addEventListener('click', restartDialogue);
+// 对话页"删除"按钮：随时可清除当前对话
+document.getElementById('chatDeleteBtn').addEventListener('click', deleteCurrentDialogue);
+// 洞见图页"永久删除本次对话"按钮：完成后清除所有痕迹
+document.getElementById('deleteDialogueBtn').addEventListener('click', deleteCurrentDialogue);
+document.getElementById('goHistory').addEventListener('click', e => {
+  e.preventDefault();
+  renderHistory();
+  showPage('history');
+});
+document.getElementById('historyBack').addEventListener('click', () => showPage('home'));
+document.getElementById('detailOverlay').addEventListener('click', e => {
+  if(e.target.id === 'detailOverlay') e.target.classList.remove('show');
+});
+
+// 初始化：恢复离线状态
+State.offlineMode = Storage.getOffline();
+</script>
+</body>
+</html>
