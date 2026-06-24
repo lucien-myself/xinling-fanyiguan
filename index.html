@@ -1783,14 +1783,15 @@ function renderBubble(role, text){
   scrollToBottom(body);
 }
 
-// 滚动到聊天区底部：始终确保最新消息可见
-// 使用 scrollTop = scrollHeight（最可靠的滚动到底部的方式）
-// 配合双 RAF 确保浏览器已完成所有布局计算
+// 滚动到聊天区底部：使用同步+异步双保险策略
+// 同步：scrollTop = scrollHeight 会强制浏览器同步回流，确保 append 的子元素计入 scrollHeight
+// 异步 RAF：兜底——如果同步赋值因某些浏览器内部机制未生效，下一帧再补一次
 function scrollToBottom(container){
+  // 同步强制回流并设置（读取 scrollHeight 触发 reflow）
+  container.scrollTop = container.scrollHeight;
+  // 异步兜底：下一帧再确认一次
   requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      container.scrollTop = container.scrollHeight;
-    });
+    container.scrollTop = container.scrollHeight;
   });
 }
 
